@@ -8,6 +8,38 @@
 // https://github.com/terser/terser/issues/1478
 // https://github.com/terser/terser/issues/91
 
+shadowed_parameter: {
+    options = {
+        unused: true,
+    }
+    input: {
+        function f(x, get = () => x, set = value => x = value) {
+            var x;
+            var before = x;
+            x = 2;
+            set(3);
+            console.log(before, x, get());
+        }
+        f(1);
+    }
+    expect_stdout: "1 2 3"
+}
+
+hoist_shadowed_parameter: {
+    options = {
+        hoist_vars: true,
+    }
+    input: {
+        function f({ x }, get = () => x) {
+            var saved = get();
+            var x = 2;
+            console.log(saved, x, get());
+        }
+        f({ x: 1 });
+    }
+    expect_stdout: "1 2 1"
+}
+
 /* temporarily disabled due to: https://github.com/terser/terser/issues/1725 and https://github.com/terser/terser/issues/1724
 
 screwy_scope_1: {
